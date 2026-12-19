@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef4f3">
+  <title>Quản lý sự kiện</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #eef4f3;
+      --surface: #fff;
+      --ink: #12303a;
+      --muted: #5b7580;
+      --line: #d3e0de;
+      --accent: #0f6b7a;
+      --notice: #fff4d6;
+      --green: #1b7f4b;
+      --orange: #a86400;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1d22;
+        --surface: #142a31;
+        --ink: #e6f1f0;
+        --muted: #92acb3;
+        --line: #244049;
+        --accent: #5cc3d3;
+        --notice: #3a3216;
+        --green: #5fd394;
+        --orange: #f0b24a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .wrap { max-width: 1100px; margin: auto; padding: 28px 16px 56px; }
+    h1 { margin: 0 0 5px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+    .sub, .muted { color: var(--muted); }
+    .sub { margin: 0 0 18px; }
+    .notice {
+      margin: 0 0 20px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--notice);
+      font-size: .9rem;
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
+    .stat, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    .stat { padding: 12px 15px; }
+    .stat strong { display: block; font-size: 1.4rem; }
+    .stat span { color: var(--muted); font-size: .86rem; }
+    .tabs { display: flex; gap: 4px; margin: 22px 0 16px; overflow-x: auto; border-bottom: 2px solid var(--line); }
+    .tab {
+      border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
+      padding: 10px 13px; background: none; color: var(--muted);
+      font: inherit; white-space: nowrap; cursor: pointer;
+    }
+    .tab[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+    input[type="search"] {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--line);
+      border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit;
+    }
+    .panel { overflow-x: auto; }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: .84rem; font-weight: 600; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .tag { display: inline-block; padding: 1px 9px; border: 1px solid currentColor; border-radius: 99px; font-size: .8rem; }
+    .tag.open, .paid { color: var(--green); }
+    .pending { color: var(--orange); }
+    .empty { padding: 26px; text-align: center; color: var(--muted); }
+    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--line); }
+    .day, .weekday { min-width: 0; padding: 7px; background: var(--surface); }
+    .weekday { text-align: center; color: var(--muted); font-size: .83rem; }
+    .day { min-height: 84px; font-size: .85rem; }
+    .event { display: block; margin-top: 5px; padding: 3px 5px; border-radius: 4px; background: var(--accent); color: var(--bg); font-size: .74rem; overflow-wrap: anywhere; }
+    footer { margin-top: 18px; color: var(--muted); font-size: .82rem; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 600px) {
+      .day { min-height: 58px; padding: 4px; font-size: .75rem; }
+      .event { height: 6px; padding: 0; font-size: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Quản lý sự kiện</h1>
+    <p class="sub">Tổng quan sự kiện, lịch diễn ra và đăng ký vé</p>
+    <p class="notice"><strong>Bản xem trước tĩnh:</strong> dữ liệu bên dưới là mẫu. GitHub Pages không chạy PHP/MySQL nên các thao tác thêm, sửa, xóa và lưu dữ liệu chưa khả dụng.</p>
+    <section class="stats" aria-label="Thống kê">
+      <div class="stat"><strong>2</strong><span>Sự kiện</span></div>
+      <div class="stat"><strong>3</strong><span>Buổi diễn ra</span></div>
+      <div class="stat"><strong>3</strong><span>Vé đã đăng ký</span></div>
+      <div class="stat"><strong>1.000.000 ₫</strong><span>Doanh thu đã thanh toán</span></div>
+    </section>
+    <nav class="tabs" role="tablist" aria-label="Danh mục">
+      <button class="tab" role="tab" aria-selected="true" data-tab="events">Sự kiện</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="calendar">Lịch</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="tickets">Đăng ký vé</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="customers">Khách hàng</button>
+    </nav>
+    <div class="toolbar"><input id="search" type="search" aria-label="Tìm kiếm" placeholder="Tìm trong bảng"></div>
+    <section id="content" aria-live="polite"></section>
+    <footer>Giao diện xem trước được lưu trên GitHub Pages. Muốn sử dụng đầy đủ cần backend PHP/MySQL và bảo vệ API bằng đăng nhập.</footer>
+  </main>
+  <script>
+    const records = {
+      events: {
+        headers: ["Tên sự kiện", "Loại", "Giá vé", "Đã đăng ký", "Trạng thái"],
+        rows: [
+          ["Hội thảo Chuyển đổi số 2026", "Hội thảo", "500.000 ₫", "2 / 200", "Đang mở bán"],
+          ["Đêm nhạc Giáng sinh", "Ca nhạc", "350.000 ₫", "1 / 500", "Đang mở bán"]
+        ]
+      },
+      tickets: {
+        headers: ["Khách hàng", "Sự kiện", "Số vé", "Tổng tiền", "Trạng thái"],
+        rows: [
+          ["Phạm Thu Hà", "Hội thảo Chuyển đổi số 2026", "2", "1.000.000 ₫", "Đã thanh toán"],
+          ["Võ Quốc Khánh", "Đêm nhạc Giáng sinh", "1", "350.000 ₫", "Chờ thanh toán"]
+        ]
+      },
+      customers: {
+        headers: ["Họ tên", "Email", "Số điện thoại", "Địa chỉ"],
+        rows: [
+          ["Phạm Thu Hà", "ha@example.com", "0911000001", "Cần Thơ"],
+          ["Võ Quốc Khánh", "khanh@example.com", "0911000002", "TP. Hồ Chí Minh"]
+        ]
+      }
+    };
+    const content = document.querySelector("#content");
+    const search = document.querySelector("#search");
+    let activeTab = "events";
+    function renderTable() {
+      const { headers, rows } = records[activeTab];
+      const query = search.value.trim().toLocaleLowerCase("vi");
+      const shown = rows.filter(row => row.join(" ").toLocaleLowerCase("vi").includes(query));
+      if (!shown.length) {
+        content.innerHTML = '<div class="panel empty">Không có dữ liệu khớp.</div>';
+        return;
+      }
+      content.innerHTML = '<div class="panel"><table><thead><tr>' +
+        headers.map(h => `<th>${h}</th>`).join("") +
+        '</tr></thead><tbody>' + shown.map(row => '<tr>' + row.map(value => {
+          if (value === "Đang mở bán") return '<td><span class="tag open">Đang mở bán</span></td>';
+          if (value === "Đã thanh toán") return '<td><span class="paid">Đã thanh toán</span></td>';
+          if (value === "Chờ thanh toán") return '<td><span class="pending">Chờ thanh toán</span></td>';
+          return `<td>${value}</td>`;
+        }).join("") + '</tr>').join("") + '</tbody></table></div>';
+    }
+    function renderCalendar() {
+      const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+      const firstDay = new Date(2026, 11, 1);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const total = new Date(2027, 0, 0).getDate();
+      const events = {
+        20: ["08:00 Hội thảo Chuyển đổi số"],
+        21: ["08:00 Hội thảo Chuyển đổi số"],
+        24: ["19:00 Đêm nhạc Giáng sinh"]
+      };
+      let html = labels.map(day => `<div class="weekday">${day}</div>`).join("");
+      for (let i = 0; i < offset; i++) html += '<div class="day"></div>';
+      for (let day = 1; day <= total; day++) {
+        html += `<div class="day">${day}${(events[day] || []).map(event => `<span class="event">${event}</span>`).join("")}</div>`;
+      }
+      content.innerHTML = '<div class="calendar">' + html + '</div><p class="muted">Lịch mẫu tháng 12/2026.</p>';
+    }
+    document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
+      activeTab = button.dataset.tab;
+      document.querySelectorAll("[data-tab]").forEach(tab => tab.setAttribute("aria-selected", String(tab === button)));
+      search.hidden = activeTab === "calendar";
+      if (activeTab === "calendar") renderCalendar();
+      else renderTable();
+    }));
+    search.addEventListener("input", renderTable);
+    renderTable();
+  </script>
+</body>
+</html>
