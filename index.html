@@ -106,7 +106,7 @@ async function load(first){
     if(first){const ts=iso(new Date()),ds=DB.lich_su_kien.map(l=>l.ngay).sort(),p=ds.find(d=>d>=ts)||ds[ds.length-1];if(p)cal={y:+p.slice(0,4),m:+p.slice(5,7)-1};}
     render();
   }catch(e){
-    if(first){$("#view").innerHTML='<div class="empty"><b>Không kết nối được cơ sở dữ liệu.</b><br>'+esc(e.message)+'<br>Bật Apache và MySQL trong XAMPP, nhập file quan_ly_su_kien.sql, rồi mở http://localhost/quan_ly_su_kien/index.html</div>';}
+    if(first){$("#view").innerHTML='<div class="empty"><b>Không kết nối được cơ sở dữ liệu.</b><br>'+esc(e.message)+'<br>Kiểm tra thông tin kết nối trong api.php, đã nhập file quan_ly_su_kien.sql vào CSDL chưa, và mở trang qua địa chỉ website (không bấm đúp mở file trực tiếp).</div>';}
     else toast(e.message,true);
   }
 }
