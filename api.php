@@ -6,17 +6,6 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-// ===== Cấu hình kết nối InfinityFree =====
-// Xem lại tên người dùng MySQL và mật khẩu trong Client Area > MySQL Databases.
-$cfg = [
-    'host' => 'sql107.infinityfree.com',
-    'port' => 3306,
-    'db'   => 'if0_43732467_quan_ly_su_kien',
-    'user' => 'if0_43732467',                    // thường trùng tiền tố của tên database
-    'pass' => 'DAT_MAT_KHAU_CUA_BAN_VAO_DAY',    // mật khẩu tài khoản hosting (vPanel)
-];
-// Chạy trên XAMPP thì dùng: host 'localhost', db 'quan_ly_su_kien', user 'root', pass ''.
-
 class ApiError extends Exception {
     public $status;
     public function __construct($msg, $status = 400) { parent::__construct($msg); $this->status = $status; }
@@ -199,6 +188,20 @@ function doDelete($pdo, $S, $in) {
 
 // ===== Xử lý yêu cầu =====
 try {
+    $configFile = __DIR__ . '/db_config.php';
+    if (!is_readable($configFile)) {
+        throw new ApiError('Thiếu db_config.php. Hãy tạo file cấu hình từ db_config.example.php trên hosting.', 500);
+    }
+    $cfg = require $configFile;
+    if (!is_array($cfg)) {
+        throw new ApiError('Cấu hình cơ sở dữ liệu không hợp lệ.', 500);
+    }
+    foreach (['host', 'port', 'db', 'user', 'pass'] as $field) {
+        if (!isset($cfg[$field]) || $cfg[$field] === '') {
+            throw new ApiError('Thiếu thông tin kết nối cơ sở dữ liệu: ' . $field, 500);
+        }
+    }
+
     $pdo = new PDO(
         "mysql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['db']};charset=utf8mb4",
         $cfg['user'], $cfg['pass'],
