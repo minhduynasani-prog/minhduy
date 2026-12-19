@@ -1,185 +1,232 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#eef4f3">
-  <title>Quản lý sự kiện</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #eef4f3;
-      --surface: #fff;
-      --ink: #12303a;
-      --muted: #5b7580;
-      --line: #d3e0de;
-      --accent: #0f6b7a;
-      --notice: #fff4d6;
-      --green: #1b7f4b;
-      --orange: #a86400;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1d22;
-        --surface: #142a31;
-        --ink: #e6f1f0;
-        --muted: #92acb3;
-        --line: #244049;
-        --accent: #5cc3d3;
-        --notice: #3a3216;
-        --green: #5fd394;
-        --orange: #f0b24a;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    .wrap { max-width: 1100px; margin: auto; padding: 28px 16px 56px; }
-    h1 { margin: 0 0 5px; font-size: clamp(1.7rem, 4vw, 2.2rem); }
-    .sub, .muted { color: var(--muted); }
-    .sub { margin: 0 0 18px; }
-    .notice {
-      margin: 0 0 20px;
-      padding: 11px 14px;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background: var(--notice);
-      font-size: .9rem;
-    }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }
-    .stat, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-    .stat { padding: 12px 15px; }
-    .stat strong { display: block; font-size: 1.4rem; }
-    .stat span { color: var(--muted); font-size: .86rem; }
-    .tabs { display: flex; gap: 4px; margin: 22px 0 16px; overflow-x: auto; border-bottom: 2px solid var(--line); }
-    .tab {
-      border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px;
-      padding: 10px 13px; background: none; color: var(--muted);
-      font: inherit; white-space: nowrap; cursor: pointer;
-    }
-    .tab[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
-    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
-    input[type="search"] {
-      width: 100%; padding: 9px 12px; border: 1px solid var(--line);
-      border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit;
-    }
-    .panel { overflow-x: auto; }
-    table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .92rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { color: var(--muted); font-size: .84rem; font-weight: 600; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .tag { display: inline-block; padding: 1px 9px; border: 1px solid currentColor; border-radius: 99px; font-size: .8rem; }
-    .tag.open, .paid { color: var(--green); }
-    .pending { color: var(--orange); }
-    .empty { padding: 26px; text-align: center; color: var(--muted); }
-    .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--line); }
-    .day, .weekday { min-width: 0; padding: 7px; background: var(--surface); }
-    .weekday { text-align: center; color: var(--muted); font-size: .83rem; }
-    .day { min-height: 84px; font-size: .85rem; }
-    .event { display: block; margin-top: 5px; padding: 3px 5px; border-radius: 4px; background: var(--accent); color: var(--bg); font-size: .74rem; overflow-wrap: anywhere; }
-    footer { margin-top: 18px; color: var(--muted); font-size: .82rem; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-    @media (max-width: 600px) {
-      .day { min-height: 58px; padding: 4px; font-size: .75rem; }
-      .event { height: 6px; padding: 0; font-size: 0; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>Quản lý sự kiện</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef4f3;--surface:#fff;--ink:#12303a;--muted:#5b7580;--line:#d3e0de;--accent:#0f6b7a;--on:#fff;--ok:#1b7f4b;--warn:#a86400;--bad:#b3261e;--hl:#fff4d6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1d22;--surface:#142a31;--ink:#e6f1f0;--muted:#92acb3;--line:#244049;--accent:#5cc3d3;--on:#06242b;--ok:#5fd394;--warn:#f0b24a;--bad:#ff8a80;--hl:#3a3216;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 56px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.15;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:1.4rem}.stat span{color:var(--muted);font-size:.85rem}
+.tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tab{appearance:none;background:none;border:0;padding:10px 13px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools input{flex:1;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}
+.sec{margin:0;font-size:1.1rem}
+.btn{appearance:none;border:1px solid var(--accent);background:var(--accent);color:var(--on);border-radius:8px;padding:7px 14px;font:inherit;font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:3px 10px;font-size:.85rem}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:.85rem;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.act{white-space:nowrap;text-align:right}
+.m{color:var(--muted)}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.tag{display:inline-block;font-size:.78rem;padding:1px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.st-Mo_ban,.st-Da_thanh_toan,.st-Hoan_thanh{color:var(--ok)}.st-Nhap,.st-Cho_thanh_toan{color:var(--warn)}.st-Huy{color:var(--bad)}.st-Dang_dien_ra{color:var(--accent)}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-head h2{margin:0;font-size:1.2rem;flex:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dow{background:var(--surface);text-align:center;padding:6px 0;font-size:.8rem;font-weight:500;color:var(--muted)}
+.cell{background:var(--surface);min-height:92px;padding:4px;font-size:.78rem;overflow:hidden;cursor:pointer}
+.cell.blank{cursor:default}.cell.we{background:var(--bg)}.cell.hol{background:var(--hl)}
+.n{appearance:none;border:0;background:none;color:var(--ink);font:inherit;font-weight:500;padding:0 4px;border-radius:4px;cursor:pointer}
+.today .n{background:var(--accent);color:var(--on)}
+.hl{display:block;color:var(--warn);font-size:.7rem;line-height:1.2}
+.cc{display:block;width:100%;text-align:left;appearance:none;border:0;background:var(--c);color:#fff;border-radius:4px;padding:1px 4px;margin-top:2px;font:inherit;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hint{color:var(--muted);font-size:.85rem;margin:8px 0 0}
+.ov{position:fixed;inset:0;background:rgba(5,20,25,.6);display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto;z-index:20}
+.ov.on{display:flex}
+.modal{background:var(--surface);border-radius:12px;max-width:520px;width:100%;padding:20px;border-top:6px solid var(--accent)}
+.modal h2{margin:0 0 14px;font-size:1.25rem}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:500;font-size:.9rem;margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.fld input[type=checkbox]{width:auto;margin-right:6px}
+.fld small{color:var(--muted)}
+.err{background:var(--hl);color:var(--bad);border-radius:8px;padding:8px 12px;margin-bottom:12px;display:none}
+.err.on{display:block}
+.foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;display:none;z-index:30;max-width:90vw}
+.toast.bad{background:var(--bad);color:#fff}
+@media (max-width:600px){.cell{min-height:64px}.cc{font-size:0;height:6px;padding:0}.hl{display:none}}
+</style>
 </head>
 <body>
-  <main class="wrap">
-    <h1>Quản lý sự kiện</h1>
-    <p class="sub">Tổng quan sự kiện, lịch diễn ra và đăng ký vé</p>
-    <p class="notice"><strong>Bản xem trước tĩnh:</strong> dữ liệu bên dưới là mẫu. GitHub Pages không chạy PHP/MySQL nên các thao tác thêm, sửa, xóa và lưu dữ liệu chưa khả dụng.</p>
-    <section class="stats" aria-label="Thống kê">
-      <div class="stat"><strong>2</strong><span>Sự kiện</span></div>
-      <div class="stat"><strong>3</strong><span>Buổi diễn ra</span></div>
-      <div class="stat"><strong>3</strong><span>Vé đã đăng ký</span></div>
-      <div class="stat"><strong>1.000.000 ₫</strong><span>Doanh thu đã thanh toán</span></div>
-    </section>
-    <nav class="tabs" role="tablist" aria-label="Danh mục">
-      <button class="tab" role="tab" aria-selected="true" data-tab="events">Sự kiện</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="calendar">Lịch</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="tickets">Đăng ký vé</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="customers">Khách hàng</button>
-    </nav>
-    <div class="toolbar"><input id="search" type="search" aria-label="Tìm kiếm" placeholder="Tìm trong bảng"></div>
-    <section id="content" aria-live="polite"></section>
-    <footer>Giao diện xem trước được lưu trên GitHub Pages. Muốn sử dụng đầy đủ cần backend PHP/MySQL và bảo vệ API bằng đăng nhập.</footer>
-  </main>
-  <script>
-    const records = {
-      events: {
-        headers: ["Tên sự kiện", "Loại", "Giá vé", "Đã đăng ký", "Trạng thái"],
-        rows: [
-          ["Hội thảo Chuyển đổi số 2026", "Hội thảo", "500.000 ₫", "2 / 200", "Đang mở bán"],
-          ["Đêm nhạc Giáng sinh", "Ca nhạc", "350.000 ₫", "1 / 500", "Đang mở bán"]
-        ]
-      },
-      tickets: {
-        headers: ["Khách hàng", "Sự kiện", "Số vé", "Tổng tiền", "Trạng thái"],
-        rows: [
-          ["Phạm Thu Hà", "Hội thảo Chuyển đổi số 2026", "2", "1.000.000 ₫", "Đã thanh toán"],
-          ["Võ Quốc Khánh", "Đêm nhạc Giáng sinh", "1", "350.000 ₫", "Chờ thanh toán"]
-        ]
-      },
-      customers: {
-        headers: ["Họ tên", "Email", "Số điện thoại", "Địa chỉ"],
-        rows: [
-          ["Phạm Thu Hà", "ha@example.com", "0911000001", "Cần Thơ"],
-          ["Võ Quốc Khánh", "khanh@example.com", "0911000002", "TP. Hồ Chí Minh"]
-        ]
-      }
-    };
-    const content = document.querySelector("#content");
-    const search = document.querySelector("#search");
-    let activeTab = "events";
-    function renderTable() {
-      const { headers, rows } = records[activeTab];
-      const query = search.value.trim().toLocaleLowerCase("vi");
-      const shown = rows.filter(row => row.join(" ").toLocaleLowerCase("vi").includes(query));
-      if (!shown.length) {
-        content.innerHTML = '<div class="panel empty">Không có dữ liệu khớp.</div>';
-        return;
-      }
-      content.innerHTML = '<div class="panel"><table><thead><tr>' +
-        headers.map(h => `<th>${h}</th>`).join("") +
-        '</tr></thead><tbody>' + shown.map(row => '<tr>' + row.map(value => {
-          if (value === "Đang mở bán") return '<td><span class="tag open">Đang mở bán</span></td>';
-          if (value === "Đã thanh toán") return '<td><span class="paid">Đã thanh toán</span></td>';
-          if (value === "Chờ thanh toán") return '<td><span class="pending">Chờ thanh toán</span></td>';
-          return `<td>${value}</td>`;
-        }).join("") + '</tr>').join("") + '</tbody></table></div>';
+<div class="wrap">
+  <h1>Quản lý sự kiện</h1>
+  <p class="sub">Xem, thêm, sửa và xóa dữ liệu trực tiếp trong MySQL (quan_ly_su_kien).</p>
+  <div class="stats" id="stats"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <main id="view"><div class="empty">Đang tải dữ liệu…</div></main>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const API="api.php";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat("vi-VN").format(+n||0)+" ₫";
+const dmy=s=>s?String(s).slice(0,10).split("-").reverse().join("/"):"";
+const hm=s=>s?String(s).slice(0,5):"";
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const color=id=>`hsl(${(id*83+170)%360} 55% 36%)`;
+const TABS=[
+ {id:"su_kien",l:"Sự kiện",ts:["su_kien"]},{id:"cal",l:"Lịch"},
+ {id:"lich",l:"Các buổi",ts:["lich_su_kien"]},{id:"pc",l:"Phân công",ts:["phan_cong"]},
+ {id:"dk",l:"Đăng ký vé",ts:["dang_ky"]},{id:"kh",l:"Khách hàng",ts:["khach_hang"]},
+ {id:"nv",l:"Nhân viên",ts:["nhan_vien"]},{id:"cat",l:"Danh mục",ts:["vai_tro","chuc_vu","loai_su_kien"]}];
+let S={},DB={},LE={},tab="su_kien",q="",cal={y:new Date().getFullYear(),m:new Date().getMonth()};
+
+/* ---------- gọi backend ---------- */
+async function api(body){
+  const r=await fetch(API,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+  let j;try{j=await r.json();}catch(e){throw new Error("api.php không trả về JSON. Hãy mở trang qua http://localhost/... và bật Apache.");}
+  if(!r.ok||j.error)throw new Error(j.error||("Lỗi HTTP "+r.status));
+  return j;
+}
+async function load(first){
+  try{
+    const j=await api();S=j.schema;DB=j.data;LE=j.le||{};
+    if(first){const ts=iso(new Date()),ds=DB.lich_su_kien.map(l=>l.ngay).sort(),p=ds.find(d=>d>=ts)||ds[ds.length-1];if(p)cal={y:+p.slice(0,4),m:+p.slice(5,7)-1};}
+    render();
+  }catch(e){
+    if(first){$("#view").innerHTML='<div class="empty"><b>Không kết nối được cơ sở dữ liệu.</b><br>'+esc(e.message)+'<br>Bật Apache và MySQL trong XAMPP, nhập file quan_ly_su_kien.sql, rồi mở http://localhost/quan_ly_su_kien/index.html</div>';}
+    else toast(e.message,true);
+  }
+}
+function toast(m,bad){const t=$("#toast");t.textContent=m;t.className="toast"+(bad?" bad":"");t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display="none",bad?5000:2200);}
+
+/* ---------- tra cứu và hiển thị ô ---------- */
+const find=(t,id)=>(DB[t]||[]).find(r=>String(r[S[t].pk[0]])===String(id));
+const nameOf=(t,id)=>{const r=find(t,id);return r?r[S[t].name]:"(đã xóa)";};
+const sold=id=>DB.dang_ky.filter(d=>d.su_kien_id==id&&d.trang_thai!=="Huy").reduce((a,d)=>a+ +d.so_luong,0);
+function cell(c,v){
+  if(v==null||v==="")return '<span class="m">—</span>';
+  switch(c.t){
+    case"fk":return esc(nameOf(c.ref,v));
+    case"dec":return money(v);
+    case"date":return dmy(v);
+    case"time":return hm(v);
+    case"bool":return +v?esc(c.on||"Có"):`<span class="m">${esc(c.off||"Không")}</span>`;
+    case"enum":return `<span class="tag st-${esc(v)}">${esc(c.opts[v]||v)}</span>`;
+    default:return esc(v);
+  }
+}
+const EX={
+  su_kien:[
+    {l:"Lịch",f:r=>{const L=DB.lich_su_kien.filter(x=>x.su_kien_id==r.su_kien_id).sort((a,b)=>a.ngay.localeCompare(b.ngay));return L.length?dmy(L[0].ngay)+(L.length>1?` (+${L.length-1} buổi)`:""):'<span class="m">Chưa có</span>';}},
+    {l:"Đã đăng ký",f:r=>sold(r.su_kien_id)+(+r.so_cho_toi_da?"/"+r.so_cho_toi_da:"")}],
+  nhan_vien:[{l:"Phụ trách",f:r=>DB.phan_cong.filter(p=>p.nhan_vien_id==r.nhan_vien_id).length+" sự kiện"}],
+  khach_hang:[{l:"Số đăng ký",f:r=>DB.dang_ky.filter(d=>d.khach_hang_id==r.khach_hang_id).length}],
+  dang_ky:[{l:"Ngày đăng ký",f:r=>dmy(r.ngay_dang_ky)}]
+};
+
+/* ---------- bảng dữ liệu ---------- */
+function tbl(t){
+  const D=S[t],cols=Object.entries(D.cols).filter(([k,c])=>c.list!==false),ex=EX[t]||[],ql=q.trim().toLowerCase();
+  const rows=(DB[t]||[]).map(r=>({r,cells:cols.map(([k,c])=>cell(c,r[k])).concat(ex.map(x=>String(x.f(r))))}))
+    .filter(o=>!ql||o.cells.join(" ").replace(/<[^>]*>/g,"").toLowerCase().includes(ql));
+  if(!rows.length)return `<div class="empty">${ql?"Không có kết quả khớp.":"Chưa có dữ liệu. Bấm “Thêm” để tạo mới."}</div>`;
+  const key=r=>esc(JSON.stringify(Object.fromEntries(D.pk.map(p=>[p,r[p]]))));
+  return `<table><tr>${cols.map(([k,c])=>`<th>${esc(c.l)}</th>`).join("")}${ex.map(x=>`<th>${esc(x.l)}</th>`).join("")}<th></th></tr>`+
+    rows.map(o=>`<tr>${o.cells.map(h=>`<td>${h}</td>`).join("")}<td class="act"><button class="btn sm ghost" data-edit data-t="${t}" data-key="${key(o.r)}">Sửa</button> <button class="btn sm danger" data-del data-t="${t}" data-key="${key(o.r)}">Xóa</button></td></tr>`).join("")+`</table>`;
+}
+function sections(ts){
+  return ts.map(t=>`<div class="sh"><h2 class="sec">${esc(S[t].label)}</h2><button class="btn" data-add="${t}">Thêm ${esc(S[t].label.toLowerCase())}</button></div><div class="scroll">${tbl(t)}</div>`).join("");
+}
+
+/* ---------- lịch tháng ---------- */
+function viewCal(){
+  const {y,m}=cal,days=new Date(y,m+1,0).getDate(),lead=(new Date(y,m,1).getDay()+6)%7,today=iso(new Date());
+  let h=["T2","T3","T4","T5","T6","T7","CN"].map(d=>`<div class="dow">${d}</div>`).join("")+'<div class="cell blank"></div>'.repeat(lead);
+  for(let d=1;d<=days;d++){
+    const key=`${y}-${pad(m+1)}-${pad(d)}`,wd=new Date(y,m,d).getDay(),le=LE[key];
+    h+=`<div class="cell${wd%6===0?" we":""}${le?" hol":""}${key===today?" today":""}" data-d="${key}"><button class="n" data-d="${key}" aria-label="Thêm buổi ngày ${d}">${d}</button>${le?`<span class="hl">${esc(le)}</span>`:""}`+
+      DB.lich_su_kien.filter(l=>l.ngay===key).map(l=>{const s=find("su_kien",l.su_kien_id);return `<button class="cc" style="--c:${color(s?+s.loai_su_kien_id:0)}" data-key='${esc(JSON.stringify({lich_id:l.lich_id}))}' title="${esc(s?s.ten_su_kien:"")}">${hm(l.gio_bat_dau)} ${esc(s?s.ten_su_kien:"")}</button>`}).join("")+`</div>`;
+  }
+  $("#view").innerHTML=`<div class="cal-head"><button class="btn ghost sm" data-nav="-1" aria-label="Tháng trước">‹</button><h2>Tháng ${m+1}/${y}</h2><button class="btn ghost sm" data-nav="0">Hôm nay</button><button class="btn ghost sm" data-nav="1" aria-label="Tháng sau">›</button></div><div class="grid">${h}</div>
+   <p class="hint">Bấm vào một ngày để thêm buổi diễn ra, bấm vào sự kiện để sửa hoặc xóa. Nền vàng là ngày lễ.</p>`;
+}
+
+/* ---------- tổng quan, tab ---------- */
+function render(){
+  const rev=DB.dang_ky.filter(d=>d.trang_thai==="Da_thanh_toan").reduce((a,d)=>a+ +d.tong_tien,0),
+        tix=DB.dang_ky.filter(d=>d.trang_thai!=="Huy").reduce((a,d)=>a+ +d.so_luong,0);
+  $("#stats").innerHTML=[[DB.su_kien.length,"Sự kiện"],[DB.lich_su_kien.length,"Buổi diễn ra"],[tix,"Vé đã đăng ký"],[money(rev),"Doanh thu đã thanh toán"]].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+  $("#tabs").innerHTML=TABS.map(t=>`<button class="tab" role="tab" aria-selected="${tab===t.id}" data-tab="${t.id}">${t.l}</button>`).join("");
+  if(tab==="cal")return viewCal();
+  $("#view").innerHTML=`<div class="tools"><input id="q" type="search" placeholder="Tìm trong bảng" aria-label="Tìm kiếm" value="${esc(q)}"></div><div id="tbl">${sections(TABS.find(t=>t.id===tab).ts)}</div>`;
+}
+
+/* ---------- form thêm / sửa ---------- */
+function openForm(t,key,pre){
+  const D=S[t],row=key?DB[t].find(r=>D.pk.every(p=>String(r[p])===String(key[p]))):null,v=row||pre||{};
+  const f=Object.entries(D.cols).map(([k,c])=>{
+    const id="f_"+k,dis=key&&D.pk.includes(k)?" disabled":"",req=c.req&&c.t!=="bool"?" required":"";
+    let val=v[k];if(val==null)val=c.t==="enum"?(c.def||Object.keys(c.opts)[0]):c.t==="bool"?1:"";
+    let inp;
+    if(c.t==="text")inp=`<textarea id="${id}" rows="3"${dis}>${esc(val)}</textarea>`;
+    else if(c.t==="fk"||c.t==="enum"){
+      const o=c.t==="fk"?(DB[c.ref]||[]).map(r=>[r[S[c.ref].pk[0]],r[S[c.ref].name]]):Object.entries(c.opts);
+      inp=`<select id="${id}"${dis}${req}>${c.t==="fk"?`<option value="">${c.req?"Chọn…":"—"}</option>`:""}${o.map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(val)?" selected":""}>${esc(b)}</option>`).join("")}</select>`;
     }
-    function renderCalendar() {
-      const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-      const firstDay = new Date(2026, 11, 1);
-      const offset = (firstDay.getDay() + 6) % 7;
-      const total = new Date(2027, 0, 0).getDate();
-      const events = {
-        20: ["08:00 Hội thảo Chuyển đổi số"],
-        21: ["08:00 Hội thảo Chuyển đổi số"],
-        24: ["19:00 Đêm nhạc Giáng sinh"]
-      };
-      let html = labels.map(day => `<div class="weekday">${day}</div>`).join("");
-      for (let i = 0; i < offset; i++) html += '<div class="day"></div>';
-      for (let day = 1; day <= total; day++) {
-        html += `<div class="day">${day}${(events[day] || []).map(event => `<span class="event">${event}</span>`).join("")}</div>`;
-      }
-      content.innerHTML = '<div class="calendar">' + html + '</div><p class="muted">Lịch mẫu tháng 12/2026.</p>';
+    else if(c.t==="bool")inp=`<label><input type="checkbox" id="${id}"${+val?" checked":""}>${esc(c.on||"Có")}</label>`;
+    else{
+      const type={int:"number",dec:"number",date:"date",time:"time"}[c.t]||(c.email?"email":"text"),ex=type==="number"?` min="0" step="${c.t==="int"?1:"any"}"`:"";
+      inp=`<input id="${id}" type="${type}"${ex}${c.max?` maxlength="${c.max}"`:""} value="${esc(c.t==="time"?hm(val):c.t==="dec"&&val!==""?+val:val)}"${dis}${req}>`;
     }
-    document.querySelectorAll("[data-tab]").forEach(button => button.addEventListener("click", () => {
-      activeTab = button.dataset.tab;
-      document.querySelectorAll("[data-tab]").forEach(tab => tab.setAttribute("aria-selected", String(tab === button)));
-      search.hidden = activeTab === "calendar";
-      if (activeTab === "calendar") renderCalendar();
-      else renderTable();
-    }));
-    search.addEventListener("input", renderTable);
-    renderTable();
-  </script>
+    return `<div class="fld">${c.t==="bool"?"":`<label for="${id}">${esc(c.l)}${c.req?" *":""}</label>`}${inp}${c.hint?`<small>${esc(c.hint)}</small>`:""}</div>`;
+  }).join("");
+  $("#modal").innerHTML=`<h2>${key?"Sửa":"Thêm"} ${esc(D.label.toLowerCase())}</h2><form id="form" novalidate><div class="err" id="ferr"></div>${f}<div class="foot"><button type="button" class="btn ghost" data-close>Hủy</button><button class="btn" id="save">Lưu</button></div></form>`;
+  $("#ov").classList.add("on");
+  const first=$("#modal input:not([disabled]),#modal select:not([disabled])");if(first)first.focus();
+  $("#form").onsubmit=async e=>{
+    e.preventDefault();
+    const data={};
+    for(const [k,c] of Object.entries(D.cols)){const el=$("#f_"+k);if(!el||el.disabled)continue;data[k]=c.t==="bool"?el.checked:el.value;}
+    $("#save").disabled=true;
+    try{await api({action:"save",t,key:key||null,data});closeForm();toast("Đã lưu");await load();}
+    catch(err){const b=$("#ferr");b.textContent=err.message;b.classList.add("on");$("#save").disabled=false;}
+  };
+}
+function closeForm(){$("#ov").classList.remove("on");}
+async function del(t,key){
+  const D=S[t],r=DB[t].find(x=>D.pk.every(p=>String(x[p])===String(key[p])));
+  if(!confirm(`Xóa ${D.label.toLowerCase()}${D.name&&r?` “${r[D.name]}”`:""}? Thao tác này không hoàn tác được.`))return;
+  try{await api({action:"delete",t,key});toast("Đã xóa");await load();}catch(e){toast(e.message,true);}
+}
+
+/* ---------- sự kiện giao diện ---------- */
+document.addEventListener("click",e=>{
+  const g=s=>e.target.closest(s);let b;
+  if(b=g("[data-tab]")){tab=b.dataset.tab;q="";render();}
+  else if(b=g("[data-add]"))openForm(b.dataset.add,null);
+  else if(b=g("[data-edit]"))openForm(b.dataset.t,JSON.parse(b.dataset.key));
+  else if(b=g("[data-del]"))del(b.dataset.t,JSON.parse(b.dataset.key));
+  else if(b=g(".cc"))openForm("lich_su_kien",JSON.parse(b.dataset.key));
+  else if(b=g("[data-d]"))openForm("lich_su_kien",null,{ngay:b.dataset.d,gio_bat_dau:"08:00",gio_ket_thuc:"10:00"});
+  else if(b=g("[data-nav]")){const n=+b.dataset.nav;if(!n){const d=new Date();cal={y:d.getFullYear(),m:d.getMonth()};}else{cal.m+=n;if(cal.m<0){cal.m=11;cal.y--;}if(cal.m>11){cal.m=0;cal.y++;}}viewCal();}
+  else if(g("[data-close]")||e.target.id==="ov")closeForm();
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;$("#tbl").innerHTML=sections(TABS.find(t=>t.id===tab).ts);}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeForm();});
+load(true);
+</script>
 </body>
 </html>
